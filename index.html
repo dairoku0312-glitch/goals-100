@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b100d">
+<title>2027年 100個の目標</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0b100d;
+    color: #e8f0ea;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    padding: env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  header { padding: 18px 2px 10px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: .02em; }
+  .sub { color: #9db8a6; font-size: 14px; }
+  .panel {
+    background: #131b15;
+    border: 1px solid #223528;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 12px 0;
+  }
+  .stats-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 15px; margin-bottom: 8px;
+  }
+  .stats-row .big { font-size: 26px; font-weight: 700; color: #7ee2a0; }
+  .bar {
+    height: 14px; background: #1d2a20; border-radius: 999px; overflow: hidden;
+  }
+  .bar > div {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #2e9e57, #7ee2a0);
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+  .count-line { margin-top: 8px; color: #9db8a6; font-size: 14px; }
+  label.field-label { display: block; font-size: 13px; color: #9db8a6; margin: 10px 0 6px; }
+  input[type="text"], select {
+    width: 100%;
+    font-size: 17px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    border: 1px solid #2c4233;
+    background: #0e1510;
+    color: #e8f0ea;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239db8a6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+  input[type="text"]:focus, select:focus { outline: 2px solid #2e9e57; outline-offset: 0; }
+  button {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    min-height: 52px;
+    cursor: pointer;
+    color: #e8f0ea;
+    background: #223528;
+  }
+  button:active { opacity: .75; }
+  button.primary { background: #2e9e57; color: #08130b; width: 100%; margin-top: 14px; font-size: 17px; }
+  button.primary:disabled { background: #2a3a2e; color: #7d9384; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filters select { flex: 1 1 160px; width: auto; }
+  .toggle {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    background: #0e1510; border: 1px solid #2c4233; border-radius: 12px;
+    padding: 0 14px; min-height: 52px; font-size: 15px;
+  }
+  .toggle input { width: 22px; height: 22px; accent-color: #2e9e57; }
+  ul#list { list-style: none; margin: 0; padding: 0; }
+  li.item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: #131b15;
+    border: 1px solid #223528;
+    border-radius: 16px;
+    padding: 12px;
+    margin: 10px 0;
+  }
+  li.item.done { opacity: .62; }
+  .num {
+    flex: 0 0 auto;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #1d2a20; color: #9db8a6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    margin-top: 6px;
+  }
+  li.item.done .num { background: #2e9e57; color: #08130b; }
+  .body { flex: 1 1 auto; min-width: 0; padding-top: 4px; }
+  .text { font-size: 17px; line-height: 1.45; word-break: break-word; }
+  li.item.done .text { text-decoration: line-through; }
+  .meta { margin-top: 5px; font-size: 13px; color: #9db8a6; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    background: #1d2a20; border: 1px solid #2c4233; color: #b9d4c1;
+    border-radius: 999px; padding: 2px 10px; font-size: 12px;
+  }
+  .actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .check-btn {
+    width: 52px; height: 52px; min-height: 52px; padding: 0;
+    border-radius: 14px;
+    background: #0e1510; border: 2px solid #2c4233;
+    font-size: 24px; color: transparent;
+  }
+  li.item.done .check-btn { background: #2e9e57; border-color: #2e9e57; color: #08130b; }
+  .small-btns { display: flex; gap: 8px; }
+  .small-btns button {
+    flex: 1; min-height: 44px; padding: 8px 0; font-size: 14px;
+    background: #1d2a20;
+  }
+  .small-btns .del { color: #f0a3a3; }
+  .empty {
+    text-align: center; color: #9db8a6; padding: 32px 16px; font-size: 15px; line-height: 1.7;
+  }
+  .edit-form { width: 100%; }
+  .edit-form .row { display: flex; gap: 8px; margin-top: 10px; }
+  .edit-form .row button { flex: 1; }
+  .io-row { display: flex; gap: 8px; }
+  .io-row button { flex: 1; }
+  .note { color: #7d9384; font-size: 13px; line-height: 1.6; margin-top: 10px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>2027年 100個の目標</h1>
+  <div class="sub">書き出して、達成したらチェック。</div>
+</header>
+
+<section class="panel" aria-label="進捗">
+  <div class="stats-row">
+    <span>達成率</span>
+    <span class="big" id="rate">0%</span>
+  </div>
+  <div class="bar"><div id="barFill"></div></div>
+  <div class="count-line" id="countLine">達成 0件 / 登録 0件（現在 0/100件）</div>
+</section>
+
+<section class="panel" aria-label="目標を追加">
+  <h2>目標を追加</h2>
+  <label class="field-label" for="newText">目標</label>
+  <input type="text" id="newText" placeholder="例：ベンチプレス160kg" maxlength="200" autocomplete="off">
+  <label class="field-label" for="newCat">カテゴリ</label>
+  <select id="newCat"></select>
+  <button class="primary" id="addBtn">追加する</button>
+</section>
+
+<section class="panel" aria-label="絞り込み">
+  <div class="filters">
+    <select id="catFilter" aria-label="カテゴリで絞り込み"></select>
+    <label class="toggle">
+      <input type="checkbox" id="undoneOnly">
+      未達成のみ
+    </label>
+  </div>
+</section>
+
+<ul id="list"></ul>
+<div class="empty" id="emptyMsg" hidden></div>
+
+<section class="panel" aria-label="バックアップ">
+  <h2>バックアップ</h2>
+  <div class="io-row">
+    <button id="exportBtn">JSONを書き出す</button>
+    <button id="importBtn">JSONを読み込む</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <p class="note">データはこの端末のブラウザ内に保存されます。プライベートモードや機種変更で消えることがあるので、ときどきJSONを書き出して保管してください。読み込むと現在のデータは置き換わります。</p>
+</section>
+
+<script>
+"use strict";
+
+var STORAGE_KEY = "goals100.items.v1";
+var MAX_ITEMS = 100;
+var CATEGORIES = ["仕事", "筋トレ", "家族", "趣味", "お金", "健康", "その他"];
+
+var SEED = [
+  ["スピードキューブの大会に出る", "趣味"],
+  ["パワーリフティング復帰", "筋トレ"],
+  ["ボディメイクの大会に出る", "筋トレ"],
+  ["実務者研修取る", "仕事"],
+  ["メインの仕事以外で10万稼ぐ", "お金"],
+  ["デュオリンゴ1月コンプ", "趣味"],
+  ["デュオリンゴ2月コンプ", "趣味"],
+  ["デュオリンゴ3月コンプ", "趣味"],
+  ["デュオリンゴ4月コンプ", "趣味"],
+  ["デュオリンゴ5月コンプ", "趣味"],
+  ["デュオリンゴ6月コンプ", "趣味"],
+  ["デュオリンゴ7月コンプ", "趣味"],
+  ["デュオリンゴ8月コンプ", "趣味"],
+  ["デュオリンゴ9月コンプ", "趣味"],
+  ["デュオリンゴ10月コンプ", "趣味"],
+  ["デュオリンゴ11月コンプ", "趣味"],
+  ["デュオリンゴ12月コンプ", "趣味"],
+  ["メルカリやる", "お金"],
+  ["noteやる", "趣味"],
+  ["イベント出る", "趣味"],
+  ["エアターン覚える", "趣味"],
+  ["タフ全部読む", "趣味"]
+];
+
+var items = load();
+var editingId = null;
+
+function makeId() {
+  return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+}
+
+function load() {
+  var raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+  if (raw === null) {
+    // 初回のみ初期データを投入する。全削除後は "[]" が保存されるため復活しない。
+    var seeded = SEED.map(function (pair) {
+      return {
+        id: makeId(),
+        text: pair[0],
+        category: pair[1],
+        done: false,
+        completedAt: null,
+        createdAt: new Date().toISOString()
+      };
+    });
+    save(seeded);
+    return seeded;
+  }
+  try {
+    var parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.filter(isValidItem);
+  } catch (e) { /* 壊れたデータは空として扱う */ }
+  return [];
+}
+
+function isValidItem(it) {
+  return it && typeof it.id === "string" && typeof it.text === "string";
+}
+
+function save(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list || items));
+  } catch (e) {
+    alert("保存に失敗しました。プライベートモードの可能性があります。JSON書き出しでバックアップしてください。");
+  }
+}
+
+function el(id) { return document.getElementById(id); }
+
+function formatDate(iso) {
+  if (!iso) return "";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
+}
+
+function fillCategorySelect(select, includeAll) {
+  select.innerHTML = "";
+  if (includeAll) {
+    var all = document.createElement("option");
+    all.value = "";
+    all.textContent = "すべてのカテゴリ";
+    select.appendChild(all);
+  }
+  CATEGORIES.forEach(function (cat) {
+    var opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    select.appendChild(opt);
+  });
+}
+
+function render() {
+  var doneCount = items.filter(function (it) { return it.done; }).length;
+  var rate = items.length === 0 ? 0 : Math.round((doneCount / items.length) * 100);
+  el("rate").textContent = rate + "%";
+  el("barFill").style.width = rate + "%";
+  el("countLine").textContent =
+    "達成 " + doneCount + "件 / 登録 " + items.length + "件（現在 " + items.length + "/" + MAX_ITEMS + "件）";
+
+  var addBtn = el("addBtn");
+  if (items.length >= MAX_ITEMS) {
+    addBtn.disabled = true;
+    addBtn.textContent = "100件いっぱいです";
+  } else {
+    addBtn.disabled = false;
+    addBtn.textContent = "追加する（あと" + (MAX_ITEMS - items.length) + "件）";
+  }
+
+  var catFilter = el("catFilter").value;
+  var undoneOnly = el("undoneOnly").checked;
+  var list = el("list");
+  list.innerHTML = "";
+
+  var visible = 0;
+  items.forEach(function (it, index) {
+    if (catFilter && it.category !== catFilter) return;
+    if (undoneOnly && it.done) return;
+    visible++;
+    list.appendChild(renderItem(it, index));
+  });
+
+  var empty = el("emptyMsg");
+  if (items.length === 0) {
+    empty.hidden = false;
+    empty.textContent = "目標がまだありません。上の欄から追加してください。";
+  } else if (visible === 0) {
+    empty.hidden = false;
+    empty.textContent = "条件に合う目標がありません。";
+  } else {
+    empty.hidden = true;
+  }
+}
+
+function renderItem(it, index) {
+  var li = document.createElement("li");
+  li.className = "item" + (it.done ? " done" : "");
+
+  if (editingId === it.id) {
+    li.appendChild(renderEditForm(it));
+    return li;
+  }
+
+  var num = document.createElement("div");
+  num.className = "num";
+  num.textContent = String(index + 1);
+  li.appendChild(num);
+
+  var body = document.createElement("div");
+  body.className = "body";
+  var text = document.createElement("div");
+  text.className = "text";
+  text.textContent = it.text;
+  body.appendChild(text);
+
+  var meta = document.createElement("div");
+  meta.className = "meta";
+  var chip = document.createElement("span");
+  chip.className = "chip";
+  chip.textContent = it.category || "その他";
+  meta.appendChild(chip);
+  if (it.done && it.completedAt) {
+    var when = document.createElement("span");
+    when.textContent = "達成 " + formatDate(it.completedAt);
+    meta.appendChild(when);
+  }
+  body.appendChild(meta);
+  li.appendChild(body);
+
+  var actions = document.createElement("div");
+  actions.className = "actions";
+
+  var check = document.createElement("button");
+  check.className = "check-btn";
+  check.textContent = "✓";
+  check.setAttribute("aria-label", it.done ? "未達成に戻す" : "達成にする");
+  check.addEventListener("click", function () { toggleDone(it.id); });
+  actions.appendChild(check);
+
+  var small = document.createElement("div");
+  small.className = "small-btns";
+  var edit = document.createElement("button");
+  edit.textContent = "編集";
+  edit.addEventListener("click", function () {
+    editingId = it.id;
+    render();
+  });
+  var del = document.createElement("button");
+  del.className = "del";
+  del.textContent = "削除";
+  del.addEventListener("click", function () { deleteItem(it.id); });
+  small.appendChild(edit);
+  small.appendChild(del);
+  actions.appendChild(small);
+
+  li.appendChild(actions);
+  return li;
+}
+
+function renderEditForm(it) {
+  var form = document.createElement("div");
+  form.className = "edit-form";
+
+  var textLabel = document.createElement("label");
+  textLabel.className = "field-label";
+  textLabel.textContent = "目標";
+  form.appendChild(textLabel);
+
+  var textInput = document.createElement("input");
+  textInput.type = "text";
+  textInput.maxLength = 200;
+  textInput.value = it.text;
+  form.appendChild(textInput);
+
+  var catLabel = document.createElement("label");
+  catLabel.className = "field-label";
+  catLabel.textContent = "カテゴリ";
+  form.appendChild(catLabel);
+
+  var catSelect = document.createElement("select");
+  fillCategorySelect(catSelect, false);
+  catSelect.value = CATEGORIES.indexOf(it.category) >= 0 ? it.category : "その他";
+  form.appendChild(catSelect);
+
+  var row = document.createElement("div");
+  row.className = "row";
+  var saveBtn = document.createElement("button");
+  saveBtn.className = "primary";
+  saveBtn.style.marginTop = "0";
+  saveBtn.textContent = "保存";
+  saveBtn.addEventListener("click", function () {
+    var value = textInput.value.trim();
+    if (!value) { alert("目標を入力してください。"); return; }
+    it.text = value;
+    it.category = catSelect.value;
+    editingId = null;
+    save();
+    render();
+  });
+  var cancelBtn = document.createElement("button");
+  cancelBtn.textContent = "キャンセル";
+  cancelBtn.addEventListener("click", function () {
+    editingId = null;
+    render();
+  });
+  row.appendChild(saveBtn);
+  row.appendChild(cancelBtn);
+  form.appendChild(row);
+
+  setTimeout(function () { textInput.focus(); }, 0);
+  return form;
+}
+
+function toggleDone(id) {
+  var it = items.find(function (x) { return x.id === id; });
+  if (!it) return;
+  it.done = !it.done;
+  it.completedAt = it.done ? new Date().toISOString() : null;
+  save();
+  render();
+}
+
+function deleteItem(id) {
+  var it = items.find(function (x) { return x.id === id; });
+  if (!it) return;
+  if (!confirm("「" + it.text + "」を削除しますか？")) return;
+  items = items.filter(function (x) { return x.id !== id; });
+  if (editingId === id) editingId = null;
+  save();
+  render();
+}
+
+function addItem() {
+  var input = el("newText");
+  var value = input.value.trim();
+  if (!value) { alert("目標を入力してください。"); input.focus(); return; }
+  if (items.length >= MAX_ITEMS) { alert("目標は100件までです。"); return; }
+  items.push({
+    id: makeId(),
+    text: value,
+    category: el("newCat").value,
+    done: false,
+    completedAt: null,
+    createdAt: new Date().toISOString()
+  });
+  input.value = "";
+  save();
+  render();
+  input.focus();
+}
+
+function exportJson() {
+  var payload = {
+    app: "goals-100",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    items: items
+  };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  var d = new Date();
+  var stamp = d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+  a.href = url;
+  a.download = "goals-100-" + stamp + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+function importJson(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    var parsed;
+    try {
+      parsed = JSON.parse(String(reader.result));
+    } catch (e) {
+      alert("JSONの読み込みに失敗しました。ファイルを確認してください。");
+      return;
+    }
+    var list = Array.isArray(parsed) ? parsed : parsed.items;
+    if (!Array.isArray(list)) {
+      alert("このファイルには目標データが見つかりませんでした。");
+      return;
+    }
+    var cleaned = list.filter(isValidItem).slice(0, MAX_ITEMS).map(function (it) {
+      return {
+        id: typeof it.id === "string" && it.id ? it.id : makeId(),
+        text: it.text,
+        category: CATEGORIES.indexOf(it.category) >= 0 ? it.category : "その他",
+        done: !!it.done,
+        completedAt: it.done && typeof it.completedAt === "string" ? it.completedAt : null,
+        createdAt: typeof it.createdAt === "string" ? it.createdAt : new Date().toISOString()
+      };
+    });
+    if (!confirm("現在の" + items.length + "件を、読み込んだ" + cleaned.length + "件で置き換えますか？")) return;
+    items = cleaned;
+    editingId = null;
+    save();
+    render();
+    alert("読み込みました（" + cleaned.length + "件）。");
+  };
+  reader.onerror = function () {
+    alert("ファイルの読み込みに失敗しました。");
+  };
+  reader.readAsText(file);
+}
+
+fillCategorySelect(el("newCat"), false);
+fillCategorySelect(el("catFilter"), true);
+el("newCat").value = "趣味";
+
+el("addBtn").addEventListener("click", addItem);
+el("newText").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") addItem();
+});
+el("catFilter").addEventListener("change", render);
+el("undoneOnly").addEventListener("change", render);
+el("exportBtn").addEventListener("click", exportJson);
+el("importBtn").addEventListener("click", function () { el("importFile").click(); });
+el("importFile").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  if (file) importJson(file);
+  e.target.value = "";
+});
+
+render();
+</script>
+</body>
+</html>
