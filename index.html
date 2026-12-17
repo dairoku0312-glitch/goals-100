@@ -192,6 +192,7 @@
 "use strict";
 
 var STORAGE_KEY = "goals100.items.v1";
+var APPLIED_KEY = "goals100.appliedAdditions.v1";
 var MAX_ITEMS = 100;
 var CATEGORIES = ["仕事", "筋トレ", "家族", "趣味", "お金", "健康", "その他"];
 
@@ -220,6 +221,11 @@ var SEED = [
   ["タフ全部読む", "趣味"]
 ];
 
+// 後から配布する追加目標。idごとに一度だけ既存データへ足す（削除後は復活しない）。
+var ADDITIONS = [
+  { id: "add-20261217-ear-cleaning", text: "耳かき専門店に行く", category: "趣味" }
+];
+
 var items = load();
 var editingId = null;
 
@@ -242,14 +248,49 @@ function load() {
         createdAt: new Date().toISOString()
       };
     });
+    seeded = applyAdditions(seeded);
     save(seeded);
     return seeded;
   }
   try {
     var parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed.filter(isValidItem);
+    if (Array.isArray(parsed)) {
+      var existing = parsed.filter(isValidItem);
+      var merged = applyAdditions(existing);
+      if (merged.length !== existing.length) save(merged);
+      return merged;
+    }
   } catch (e) { /* 壊れたデータは空として扱う */ }
   return [];
+}
+
+function applyAdditions(list) {
+  var applied = [];
+  try {
+    var rawApplied = localStorage.getItem(APPLIED_KEY);
+    if (rawApplied) applied = JSON.parse(rawApplied) || [];
+  } catch (e) { applied = []; }
+  var changed = false;
+  ADDITIONS.forEach(function (add) {
+    if (applied.indexOf(add.id) !== -1) return;
+    applied.push(add.id);
+    changed = true;
+    var exists = list.some(function (x) { return x.text === add.text; });
+    if (!exists && list.length < MAX_ITEMS) {
+      list.push({
+        id: makeId(),
+        text: add.text,
+        category: add.category,
+        done: false,
+        completedAt: null,
+        createdAt: new Date().toISOString()
+      });
+    }
+  });
+  if (changed) {
+    try { localStorage.setItem(APPLIED_KEY, JSON.stringify(applied)); } catch (e) { /* 保存失敗時は次回再試行 */ }
+  }
+  return list;
 }
 
 function isValidItem(it) {
