@@ -201,7 +201,16 @@ var SEED = [
   ["パワーリフティング復帰", "筋トレ"],
   ["ボディメイクの大会に出る", "筋トレ"],
   ["実務者研修取る", "仕事"],
-  ["メインの仕事以外で10万稼ぐ", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計1万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計2万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計3万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計4万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計5万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計6万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計7万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計8万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計9万円）", "お金"],
+  ["メインの仕事以外で1万円稼ぐ（累計10万円）", "お金"],
   ["デュオリンゴ1月コンプ", "趣味"],
   ["デュオリンゴ2月コンプ", "趣味"],
   ["デュオリンゴ3月コンプ", "趣味"],
@@ -253,7 +262,22 @@ var ADDITIONS = [
   { id: "add-20261228-books-081-085", text: "本を5冊読む（81〜85冊目）", category: "趣味" },
   { id: "add-20261228-books-086-090", text: "本を5冊読む（86〜90冊目）", category: "趣味" },
   { id: "add-20261228-books-091-095", text: "本を5冊読む（91〜95冊目）", category: "趣味" },
-  { id: "add-20261228-books-096-100", text: "本を5冊読む（96〜100冊目）", category: "趣味" }
+  { id: "add-20261228-books-096-100", text: "本を5冊読む（96〜100冊目）", category: "趣味" },
+  { id: "add-20261228-money-01", text: "メインの仕事以外で1万円稼ぐ（累計1万円）", category: "お金" },
+  { id: "add-20261228-money-02", text: "メインの仕事以外で1万円稼ぐ（累計2万円）", category: "お金" },
+  { id: "add-20261228-money-03", text: "メインの仕事以外で1万円稼ぐ（累計3万円）", category: "お金" },
+  { id: "add-20261228-money-04", text: "メインの仕事以外で1万円稼ぐ（累計4万円）", category: "お金" },
+  { id: "add-20261228-money-05", text: "メインの仕事以外で1万円稼ぐ（累計5万円）", category: "お金" },
+  { id: "add-20261228-money-06", text: "メインの仕事以外で1万円稼ぐ（累計6万円）", category: "お金" },
+  { id: "add-20261228-money-07", text: "メインの仕事以外で1万円稼ぐ（累計7万円）", category: "お金" },
+  { id: "add-20261228-money-08", text: "メインの仕事以外で1万円稼ぐ（累計8万円）", category: "お金" },
+  { id: "add-20261228-money-09", text: "メインの仕事以外で1万円稼ぐ（累計9万円）", category: "お金" },
+  { id: "add-20261228-money-10", text: "メインの仕事以外で1万円稼ぐ（累計10万円）", category: "お金" }
+];
+
+// 後から配布する削除。idごとに一度だけ既存データから消す。
+var REMOVALS = [
+  { id: "remove-20261228-money-10man", text: "メインの仕事以外で10万稼ぐ" }
 ];
 
 var items = load();
@@ -287,7 +311,7 @@ function load() {
     if (Array.isArray(parsed)) {
       var existing = parsed.filter(isValidItem);
       var merged = applyAdditions(existing);
-      if (merged.length !== existing.length) save(merged);
+      save(merged);
       return merged;
     }
   } catch (e) { /* 壊れたデータは空として扱う */ }
@@ -301,6 +325,14 @@ function applyAdditions(list) {
     if (rawApplied) applied = JSON.parse(rawApplied) || [];
   } catch (e) { applied = []; }
   var changed = false;
+  REMOVALS.forEach(function (rem) {
+    if (applied.indexOf(rem.id) !== -1) return;
+    applied.push(rem.id);
+    changed = true;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i].text === rem.text) list.splice(i, 1);
+    }
+  });
   ADDITIONS.forEach(function (add) {
     if (applied.indexOf(add.id) !== -1) return;
     applied.push(add.id);
